@@ -104,9 +104,8 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="course-card-content">
               <div class="course-title">${course.title}</div>
               <div class="course-desc">${course.description}</div>
-              <!-- No progress bar on the main homepage cards -->
-              <div class="course-meta">Instructor: ${course.instructor}</div>
-              <div class="course-meta">Duration: ${course.duration}</div>
+              <div class="course-meta"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg> ${course.instructor}</div>
+              <div class="course-meta"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> ${course.duration}</div>
             </div>
           </div>
         `).join('')}
@@ -145,8 +144,8 @@ document.addEventListener('DOMContentLoaded', () => {
             <button id="search-btn" class="btn">Search</button>
           </div>
           <div class="filter-container">
-            <label for="instructor-filter">Instructor:</label>
-            <select id="instructor-filter" class="filter-select">
+            <label for="instructor-filter" class="filter-label"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg> Instructor:</label>
+            <select id="instructor-filter" class="filter-select" aria-label="Filter by instructor">
               ${instructors.map(instructor => `
                 <option value="${instructor}" ${filterInstructor === instructor ? 'selected' : ''}>
                   ${instructor === 'all' ? 'All Instructors' : instructor}
@@ -203,7 +202,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <img src="${course.imageUrl}" alt="${course.title}" class="course-image">
             <div class="course-card-content">
               <div class="course-title">${course.title}</div>
-              <div class="course-meta">${completedLessons.length} / ${totalLessons} Lessons (${percent}%)</div>
+              <div class="course-meta"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg> ${completedLessons.length} / ${totalLessons} Lessons (${percent}%)</div>
               <div class="progress-bar-bg course-card-progress">
                 <div class="progress-bar-fill" style="width:${percent}%"></div>
               </div>
@@ -237,12 +236,12 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="progress-bar-fill" style="width:${percent}%"></div>
           </div>
           <div class="course-meta" style="margin-bottom:1rem;">
-            Progress: ${percent}% (${completedLessons.length}/${course.lessons.length} lessons)
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg> Progress: ${percent}% (${completedLessons.length}/${course.lessons.length} lessons)
           </div>
           <ul class="lesson-list">
             ${course.lessons.map(lesson => `
               <li class="lesson-item${completedLessons.includes(lesson.id) ? ' completed' : ''}">
-                <span class="lesson-title">${lesson.title} <span style="color:#888;font-size:0.9em;">(${lesson.duration})</span></span>
+                <span class="lesson-title">${lesson.title} <span class="lesson-duration">(${lesson.duration})</span></span>
                 <button class="btn" style="padding:0.3rem 0.8rem;font-size:0.95rem;"
                   onclick="toggleLessonComplete(${course.id},${lesson.id});event.stopPropagation();">
                   ${completedLessons.includes(lesson.id) ? 'Completed' : 'Mark Complete'}
@@ -260,7 +259,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <ul class="lesson-list">
             ${course.lessons.map(lesson => `
               <li class="lesson-item">
-                <span class="lesson-title">${lesson.title} <span style="color:#888;font-size:0.9em;">(${lesson.duration})</span></span>
+                <span class="lesson-title">${lesson.title} <span class="lesson-duration">(${lesson.duration})</span></span>
                 <button class="btn require-enrollment-btn" style="padding:0.3rem 0.8rem;font-size:0.95rem;">Mark Complete</button>
               </li>
             `).join('')}
@@ -272,8 +271,8 @@ document.addEventListener('DOMContentLoaded', () => {
         <button class="btn back-btn" onclick="goHome()">← Back to Home</button>
         <img src="${course.imageUrl}" alt="${course.title}" class="course-detail-image">
         <h2>${course.title}</h2>
-        <div class="course-meta">Instructor: ${course.instructor}</div>
-        <div class="course-meta">Duration: ${course.duration}</div>
+        <div class="course-meta"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg> ${course.instructor}</div>
+        <div class="course-meta"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> ${course.duration}</div>
         <div class="course-desc">${course.description}</div>
         ${courseContentHtml}
       `;

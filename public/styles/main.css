@@ -184,6 +184,11 @@ header {
   align-items: center;
   gap: 0.5rem;
 }
+.filter-label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
 .filter-select {
   padding: 0.75rem;
   border-radius: 8px;
@@ -318,6 +323,12 @@ header {
   font-size: 0.85rem;
   color: var(--text-muted);
   margin-bottom: 0.3rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.course-meta svg {
+  flex-shrink: 0; /* Prevent icon from shrinking */
 }
 /* General button styling. */
 .btn {
@@ -365,6 +376,10 @@ header {
 .lesson-title {
   font-size: 1rem;
   font-weight: 500;
+}
+.lesson-duration {
+  color: #888;
+  font-size: 0.9em;
 }
 /* Background of the progress bar. */
 .progress-bar-bg {
