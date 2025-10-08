@@ -299,6 +299,16 @@ header {
   margin-bottom: 0.5rem;
   color: var(--primary-color);
 }
+.course-card-progress {
+  height: 8px !important;
+  margin: 0.5rem 0 !important;
+}
+.course-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: var(--primary-color);
+}
 .course-desc {
   font-size: 0.95rem;
   color: var(--text-color);
@@ -419,4 +429,17 @@ header {
 .warning-toast.show {
   transform: translateX(-50%) translateY(0);
   opacity: 1;
+}
+.my-courses-empty {
+  text-align: center;
+  padding: 3rem;
+  background-color: var(--card-bg);
+  border: 1px dashed var(--card-border);
+  border-radius: 12px;
+  margin-top: 2rem;
+}
+.my-courses-empty p {
+  margin: 0 0 1rem 0;
+  font-size: 1.1rem;
+  color: var(--text-muted);
 }

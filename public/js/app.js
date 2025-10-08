@@ -65,8 +65,9 @@ document.addEventListener('DOMContentLoaded', () => {
           <a href="#" id="home-logo-btn" class="header-brand"><img src="images/logo.svg" alt="TechKnow Logo"></a>
           <div class="header-nav">
             <button id="theme-toggle-btn" class="theme-btn">🌙</button>
+            <a href="#" id="my-courses-btn">My Courses</a>
             <span>Welcome, ${currentUser.name}!</span>
-            <a href="#" id="logout-btn">Logout</a>
+            <a href="#" id="logout-btn">Sign Out</a>
           </div>
       `;
     } else {
@@ -75,7 +76,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="header-nav">
             <button id="theme-toggle-btn" class="theme-btn">🌙</button>
             ${showAuthNav ? `
-              <a href="#" id="login-nav-btn">Login</a>
+              <a href="#" id="login-nav-btn">Sign In</a>
               <a href="#" id="signup-nav-btn">Sign Up</a>
             ` : ''}
           </div>
@@ -103,6 +104,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="course-card-content">
               <div class="course-title">${course.title}</div>
               <div class="course-desc">${course.description}</div>
+              <!-- No progress bar on the main homepage cards -->
               <div class="course-meta">Instructor: ${course.instructor}</div>
               <div class="course-meta">Duration: ${course.duration}</div>
             </div>
@@ -157,6 +159,62 @@ document.addEventListener('DOMContentLoaded', () => {
       `;
     } catch (error) {
       app.innerHTML = `<p style="color: red;">Error loading courses. Please make sure the server is running.</p>`;
+      console.error(error);
+    }
+  }
+
+  async function renderMyCourses() {
+    if (!currentUser) {
+      renderLoginForm("Please sign in to view your courses.");
+      return;
+    }
+
+    renderHeader(); // Render header
+    app.innerHTML = `<h2>Loading Your Courses...</h2>`;
+
+    try {
+      // Fetch all courses if not already fetched
+      if (courses.length === 0) {
+        courses = await fetchAllCourses();
+      }
+
+      const enrollments = getEnrollments();
+      const userEnrollments = enrollments[currentUser.email] || [];
+      const enrolledCourses = courses.filter(course => userEnrollments.includes(course.id));
+
+      if (enrolledCourses.length === 0) {
+        app.innerHTML = `
+          <h2>My Courses</h2>
+          <div class="my-courses-empty">
+            <p>You haven't enrolled in any courses yet.</p>
+            <button class="btn" onclick="goHome()">Explore Courses</button>
+          </div>
+        `;
+        return;
+      }
+
+      const progress = getProgress();
+      const courseCardsHtml = enrolledCourses.map(course => {
+        const completedLessons = (progress[course.id] && progress[course.id].completedLessons) || [];
+        const totalLessons = course.lessons.length;
+        const percent = totalLessons > 0 ? Math.round((completedLessons.length / totalLessons) * 100) : 0;
+        return `
+          <div class="course-card" onclick="showCourse(${course.id})">
+            <img src="${course.imageUrl}" alt="${course.title}" class="course-image">
+            <div class="course-card-content">
+              <div class="course-title">${course.title}</div>
+              <div class="course-meta">${completedLessons.length} / ${totalLessons} Lessons (${percent}%)</div>
+              <div class="progress-bar-bg course-card-progress">
+                <div class="progress-bar-fill" style="width:${percent}%"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      app.innerHTML = `<h2>My Courses</h2><div class="course-list">${courseCardsHtml}</div>`;
+    } catch (error) {
+      app.innerHTML = `<p style="color: red;">Error loading your courses.</p>`;
       console.error(error);
     }
   }
@@ -230,14 +288,14 @@ document.addEventListener('DOMContentLoaded', () => {
     app.innerHTML = `
       <div class="auth-form">
         <button class="btn back-btn" onclick="goHome()">← Back to Home</button>
-        <h2>Login to TechKnow</h2>
+        <h2>Sign In to TechKnow</h2>
         ${error ? `<div class="error-message">${error}</div>` : ''}
         <form id="login-form">
           <input type="email" name="email" placeholder="Email" required>
           <input type="password" name="password" placeholder="Password" required>
-          <button type="submit" class="btn">Login</button>
+          <button type="submit" class="btn">Sign In</button>
         </form>
-        <p>Don't have an account? <a href="#" id="show-signup">Sign up</a></p>
+        <p>Don't have an account? <a href="#" id="show-signup">Sign Up</a></p>
       </div>
     `;
   }
@@ -255,7 +313,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <input type="password" name="password" placeholder="Password" required>
           <button type="submit" class="btn">Sign Up</button>
         </form>
-        <p>Already have an account? <a href="#" id="show-login">Login</a></p>
+        <p>Already have an account? <a href="#" id="show-login">Sign In</a></p>
       </div>
     `;
   }
@@ -318,6 +376,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.body.addEventListener('click', (e) => {
     if (e.target.id === 'logout-btn') { e.preventDefault(); logout(); }
     if (e.target.id === 'login-nav-btn') { e.preventDefault(); renderLoginForm(); }
+    if (e.target.id === 'my-courses-btn') { e.preventDefault(); renderMyCourses(); }
     if (e.target.id === 'signup-nav-btn') { e.preventDefault(); renderSignupForm(); }
     if (e.target.id === 'theme-toggle-btn') {
       isNightMode = !isNightMode;
@@ -342,7 +401,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (e.target.id === 'enroll-btn') {
       if (!currentUser) {
-        renderLoginForm("Please log in to enroll in a course.");
+        renderLoginForm("Please sign in to enroll in a course.");
         return;
       }
       const courseId = parseInt(e.target.dataset.courseId, 10);
