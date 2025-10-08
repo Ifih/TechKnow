@@ -62,7 +62,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const { showAuthNav = true } = options;
     if (currentUser) {
       header.innerHTML = `
-          <div class="header-brand">TechKnow</div>
+          <a href="#" id="home-logo-btn" class="header-brand"><img src="images/logo.svg" alt="TechKnow Logo"></a>
           <div class="header-nav">
             <button id="theme-toggle-btn" class="theme-btn">🌙</button>
             <span>Welcome, ${currentUser.name}!</span>
@@ -71,7 +71,7 @@ document.addEventListener('DOMContentLoaded', () => {
       `;
     } else {
       header.innerHTML = `
-          <div class="header-brand">TechKnow</div>
+          <a href="#" id="home-logo-btn" class="header-brand"><img src="images/logo.svg" alt="TechKnow Logo"></a>
           <div class="header-nav">
             <button id="theme-toggle-btn" class="theme-btn">🌙</button>
             ${showAuthNav ? `
@@ -84,6 +84,13 @@ document.addEventListener('DOMContentLoaded', () => {
     // We need to apply the theme after rendering the header to set the button icon correctly.
     applyTheme();
   }
+  // Add event listener for the new logo home button
+  header.addEventListener('click', (e) => {
+    if (e.target.closest('#home-logo-btn')) {
+      e.preventDefault();
+      goHome();
+    }
+  });
   function renderCourses(courseList) {
     if (courseList.length === 0) {
       return `<p>No courses found matching your search.</p>`;
@@ -105,7 +112,7 @@ document.addEventListener('DOMContentLoaded', () => {
     `;
   }
 
-  async function renderHome(searchTerm = '') {
+  async function renderHome(searchTerm = '', filterInstructor = 'all') {
     renderHeader({ showAuthNav: true }); // Ensure header is correct for homepage
     app.innerHTML = `<h2>Loading Courses...</h2>`;
     try {
@@ -114,9 +121,15 @@ document.addEventListener('DOMContentLoaded', () => {
         courses = await fetchAllCourses();
       }
 
-      const filteredCourses = courses.filter(course =>
-        course.title.toLowerCase().includes(searchTerm.toLowerCase())
-      );
+      // Filtering logic
+      const filteredCourses = courses.filter(course => {
+        const matchesSearch = course.title.toLowerCase().includes(searchTerm.toLowerCase());
+        const matchesFilter = filterInstructor === 'all' || course.instructor === filterInstructor;
+        return matchesSearch && matchesFilter;
+      });
+
+      // Get unique instructors for the filter dropdown
+      const instructors = ['all', ...new Set(courses.map(course => course.instructor))];
 
       app.innerHTML = `
         <div class="hero">
@@ -124,9 +137,21 @@ document.addEventListener('DOMContentLoaded', () => {
           <p class="hero-subtitle">Your journey to mastering new tech skills starts here. Explore our courses and start learning today!</p>
         </div>
         <h2>Courses</h2>
-        <div class="search-container">
-          <input type="text" id="search-bar" class="search-bar" placeholder="Search for courses..." value="${searchTerm}">
-          <button id="search-btn" class="btn">Search</button>
+        <div class="filter-controls">
+          <div class="search-container">
+            <input type="text" id="search-bar" class="search-bar" placeholder="Search for courses..." value="${searchTerm}">
+            <button id="search-btn" class="btn">Search</button>
+          </div>
+          <div class="filter-container">
+            <label for="instructor-filter">Instructor:</label>
+            <select id="instructor-filter" class="filter-select">
+              ${instructors.map(instructor => `
+                <option value="${instructor}" ${filterInstructor === instructor ? 'selected' : ''}>
+                  ${instructor === 'all' ? 'All Instructors' : instructor}
+                </option>
+              `).join('')}
+            </select>
+          </div>
         </div>
         <div id="course-list-container">${renderCourses(filteredCourses)}</div>
       `;
@@ -178,7 +203,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ${course.lessons.map(lesson => `
               <li class="lesson-item">
                 <span class="lesson-title">${lesson.title} <span style="color:#888;font-size:0.9em;">(${lesson.duration})</span></span>
-                <button class="btn" style="padding:0.3rem 0.8rem;font-size:0.95rem;" disabled>Mark Complete</button>
+                <button class="btn require-enrollment-btn" style="padding:0.3rem 0.8rem;font-size:0.95rem;">Mark Complete</button>
               </li>
             `).join('')}
           </ul>
@@ -186,7 +211,8 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       app.innerHTML = `
-        <button class="btn back-btn" onclick="goHome()">← Back to Courses</button>
+        <button class="btn back-btn" onclick="goHome()">← Back to Home</button>
+        <img src="${course.imageUrl}" alt="${course.title}" class="course-detail-image">
         <h2>${course.title}</h2>
         <div class="course-meta">Instructor: ${course.instructor}</div>
         <div class="course-meta">Duration: ${course.duration}</div>
@@ -262,6 +288,24 @@ document.addEventListener('DOMContentLoaded', () => {
       renderSignupForm(error.message);
     }
   }
+
+  // --- UI Helpers ---
+  function showWarningMessage(message) {
+    // Prevent multiple toasts
+    if (document.querySelector('.warning-toast')) return;
+
+    const toast = document.createElement('div');
+    toast.className = 'warning-toast';
+    toast.textContent = message;
+    document.body.appendChild(toast);
+
+    // Animate in
+    setTimeout(() => toast.classList.add('show'), 10);
+
+    // Animate out and remove
+    setTimeout(() => toast.classList.remove('show'), 3000);
+    setTimeout(() => document.body.removeChild(toast), 3500);
+  }
   // --- Actions (exposed to global scope for inline onclick handlers) ---
   window.goHome = renderHome;
 
@@ -291,11 +335,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   app.addEventListener('click', (e) => {
     if (e.target.id === 'search-btn') {
+      e.preventDefault();
       const searchTerm = document.getElementById('search-bar').value;
-      const filteredCourses = courses.filter(course =>
-        course.title.toLowerCase().includes(searchTerm.toLowerCase())
-      );
-      document.getElementById('course-list-container').innerHTML = renderCourses(filteredCourses);
+      const filterInstructor = document.getElementById('instructor-filter').value;
+      renderHome(searchTerm, filterInstructor);
     }
     if (e.target.id === 'enroll-btn') {
       if (!currentUser) {
@@ -308,6 +351,17 @@ document.addEventListener('DOMContentLoaded', () => {
       enrollments[currentUser.email].push(courseId);
       setEnrollments(enrollments);
       renderCourseDetail(courseId);
+    }
+    if (e.target.classList.contains('require-enrollment-btn')) {
+      showWarningMessage("Please enroll in the course to track your progress.");
+    }
+  });
+
+  app.addEventListener('change', (e) => {
+    if (e.target.id === 'instructor-filter') {
+      const searchTerm = document.getElementById('search-bar').value;
+      const filterInstructor = e.target.value;
+      renderHome(searchTerm, filterInstructor);
     }
   });
   window.toggleLessonComplete = function(courseId, lessonId) {
