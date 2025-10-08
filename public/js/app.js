@@ -58,7 +58,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
   // --- Rendering ---
-  function renderHeader() {
+  function renderHeader(options = {}) {
+    const { showAuthNav = true } = options;
     if (currentUser) {
       header.innerHTML = `
           <div class="header-brand">TechKnow</div>
@@ -73,8 +74,10 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="header-brand">TechKnow</div>
           <div class="header-nav">
             <button id="theme-toggle-btn" class="theme-btn">🌙</button>
-            <a href="#" id="login-nav-btn">Login</a>
-            <a href="#" id="signup-nav-btn">Sign Up</a>
+            ${showAuthNav ? `
+              <a href="#" id="login-nav-btn">Login</a>
+              <a href="#" id="signup-nav-btn">Sign Up</a>
+            ` : ''}
           </div>
       `;
     }
@@ -103,6 +106,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function renderHome(searchTerm = '') {
+    renderHeader({ showAuthNav: true }); // Ensure header is correct for homepage
     app.innerHTML = `<h2>Loading Courses...</h2>`;
     try {
       // Fetch courses only if we haven't already
@@ -196,8 +200,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function renderLoginForm(error = '') {
+    renderHeader({ showAuthNav: false }); // Hide login/signup nav links
     app.innerHTML = `
       <div class="auth-form">
+        <button class="btn back-btn" onclick="goHome()">← Back to Home</button>
         <h2>Login to TechKnow</h2>
         ${error ? `<div class="error-message">${error}</div>` : ''}
         <form id="login-form">
@@ -211,8 +217,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function renderSignupForm(error = '') {
+    renderHeader({ showAuthNav: false }); // Hide login/signup nav links
     app.innerHTML = `
       <div class="auth-form">
+        <button class="btn back-btn" onclick="goHome()">← Back to Home</button>
         <h2>Create an Account</h2>
         ${error ? `<div class="error-message">${error}</div>` : ''}
         <form id="signup-form">
@@ -227,7 +235,6 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function render() {
-    renderHeader();
     renderHome();
   }
 
@@ -262,7 +269,7 @@ document.addEventListener('DOMContentLoaded', () => {
     renderCourseDetail(courseId);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
-  
+
   // --- Event Delegation ---
   document.body.addEventListener('click', (e) => {
     if (e.target.id === 'logout-btn') { e.preventDefault(); logout(); }
