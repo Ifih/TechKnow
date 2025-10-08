@@ -2,10 +2,27 @@ document.addEventListener('DOMContentLoaded', () => {
   // --- State ---
   let courses = [];
   let currentUser = JSON.parse(sessionStorage.getItem('currentUser'));
+  let isNightMode = localStorage.getItem('theme') === 'night';
 
   // --- DOM Elements ---
   const app = document.getElementById('app');
   const header = document.querySelector('header');
+  const body = document.body;
+
+  // --- User Management ---
+  // --- Theme Management ---
+  function applyTheme() {
+    if (isNightMode) {
+      body.classList.add('night-mode');
+    } else {
+      body.classList.remove('night-mode');
+    }
+    // Also update button icon
+    const themeBtn = document.getElementById('theme-toggle-btn');
+    if (themeBtn) {
+      themeBtn.textContent = isNightMode ? '☀️' : '🌙';
+    }
+  }
 
   // --- User Management ---
   function login(user) {
@@ -30,21 +47,25 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderHeader() {
     if (currentUser) {
       header.innerHTML = `
-        <div class="header-brand">TechKnow</div>
-        <div class="header-nav">
-          <span>Welcome, ${currentUser.name}!</span>
-          <a href="#" id="logout-btn">Logout</a>
-        </div>
+          <div class="header-brand">TechKnow</div>
+          <div class="header-nav">
+            <button id="theme-toggle-btn" class="theme-btn">🌙</button>
+            <span>Welcome, ${currentUser.name}!</span>
+            <a href="#" id="logout-btn">Logout</a>
+          </div>
       `;
     } else {
       header.innerHTML = `
-        <div class="header-brand">TechKnow</div>
-        <div class="header-nav">
-          <a href="#" id="login-nav-btn">Login</a>
-          <a href="#" id="signup-nav-btn">Sign Up</a>
-        </div>
+          <div class="header-brand">TechKnow</div>
+          <div class="header-nav">
+            <button id="theme-toggle-btn" class="theme-btn">🌙</button>
+            <a href="#" id="login-nav-btn">Login</a>
+            <a href="#" id="signup-nav-btn">Sign Up</a>
+          </div>
       `;
     }
+    // We need to apply the theme after rendering the header to set the button icon correctly.
+    applyTheme();
   }
   function renderCourses(courseList) {
     if (courseList.length === 0) {
@@ -216,6 +237,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.target.id === 'logout-btn') { e.preventDefault(); logout(); }
     if (e.target.id === 'login-nav-btn') { e.preventDefault(); renderLoginForm(); }
     if (e.target.id === 'signup-nav-btn') { e.preventDefault(); renderSignupForm(); }
+    if (e.target.id === 'theme-toggle-btn') {
+      isNightMode = !isNightMode;
+      localStorage.setItem('theme', isNightMode ? 'night' : 'day');
+      applyTheme();
+    }
     if (e.target.id === 'show-signup') { e.preventDefault(); renderSignupForm(); }
     if (e.target.id === 'show-login') { e.preventDefault(); renderLoginForm(); }
   });
@@ -249,5 +275,6 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   // --- Initial Render ---
+  applyTheme(); // Apply theme on initial load
   render();
 });
