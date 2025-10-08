@@ -385,6 +385,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (e.target.id === 'show-signup') { e.preventDefault(); renderSignupForm(); }
     if (e.target.id === 'show-login') { e.preventDefault(); renderLoginForm(); }
+    if (e.target.id === 'footer-home-link') { e.preventDefault(); goHome(); }
+    if (e.target.id === 'footer-my-courses-link') { e.preventDefault(); renderMyCourses(); }
   });
 
   app.addEventListener('submit', (e) => {
