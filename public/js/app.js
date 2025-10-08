@@ -1,0 +1,253 @@
+document.addEventListener('DOMContentLoaded', () => {
+  // --- State ---
+  let courses = [];
+  let currentUser = JSON.parse(sessionStorage.getItem('currentUser'));
+
+  // --- DOM Elements ---
+  const app = document.getElementById('app');
+  const header = document.querySelector('header');
+
+  // --- User Management ---
+  function login(user) {
+    currentUser = user;
+    sessionStorage.setItem('currentUser', JSON.stringify(user));
+    render();
+  }
+  function logout() {
+    currentUser = null;
+    sessionStorage.removeItem('currentUser');
+    render();
+  }
+  // --- Progress Tracking (simulated, uses localStorage) ---
+  function getProgress() {
+    return JSON.parse(localStorage.getItem('progress') || '{}');
+  }
+  function setProgress(progress) {
+    localStorage.setItem('progress', JSON.stringify(progress));
+  }
+
+  // --- Rendering ---
+  function renderHeader() {
+    if (currentUser) {
+      header.innerHTML = `
+        <div class="header-brand">TechKnow</div>
+        <div class="header-nav">
+          <span>Welcome, ${currentUser.name}!</span>
+          <a href="#" id="logout-btn">Logout</a>
+        </div>
+      `;
+    } else {
+      header.innerHTML = `
+        <div class="header-brand">TechKnow</div>
+        <div class="header-nav">
+          <a href="#" id="login-nav-btn">Login</a>
+          <a href="#" id="signup-nav-btn">Sign Up</a>
+        </div>
+      `;
+    }
+  }
+  function renderCourses(courseList) {
+    if (courseList.length === 0) {
+      return `<p>No courses found matching your search.</p>`;
+    }
+    return `
+      <div class="course-list">
+        ${courseList.map(course => `
+          <div class="course-card" onclick="showCourse(${course.id})">
+            <img src="${course.imageUrl}" alt="${course.title}" class="course-image">
+            <div class="course-card-content">
+              <div class="course-title">${course.title}</div>
+              <div class="course-desc">${course.description}</div>
+              <div class="course-meta">Instructor: ${course.instructor}</div>
+              <div class="course-meta">Duration: ${course.duration}</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  async function renderHome(searchTerm = '') {
+    app.innerHTML = `<h2>Loading Courses...</h2>`;
+    try {
+      // Fetch courses only if we haven't already
+      if (courses.length === 0) {
+        courses = await fetchAllCourses();
+      }
+
+      const filteredCourses = courses.filter(course =>
+        course.title.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+
+      app.innerHTML = `
+        <div class="hero">
+          <h1 class="hero-title">Welcome to TechKnow</h1>
+          <p class="hero-subtitle">Your journey to mastering new tech skills starts here. Explore our courses and start learning today!</p>
+        </div>
+        <h2>Courses</h2>
+        <div class="search-container">
+          <input type="text" id="search-bar" class="search-bar" placeholder="Search for courses..." value="${searchTerm}">
+          <button id="search-btn" class="btn">Search</button>
+        </div>
+        <div id="course-list-container">${renderCourses(filteredCourses)}</div>
+      `;
+    } catch (error) {
+      app.innerHTML = `<p style="color: red;">Error loading courses. Please make sure the server is running.</p>`;
+      console.error(error);
+    }
+  }
+
+  async function renderCourseDetail(courseId) {
+    try {
+      const course = await fetchCourseById(courseId);
+      if (!course) return renderHome();
+
+      const progress = getProgress();
+      const completedLessons = (progress[courseId] && progress[courseId].completedLessons) || [];
+      const isCourseCompleted = completedLessons.length === course.lessons.length;
+
+      const percent = Math.round((completedLessons.length / course.lessons.length) * 100);
+
+      app.innerHTML = `
+        <button class="btn back-btn" onclick="goHome()">← Back to Courses</button>
+        <h2>${course.title}</h2>
+        <div class="course-meta">Instructor: ${course.instructor}</div>
+        <div class="course-meta">Duration: ${course.duration}</div>
+        <div class="course-desc">${course.description}</div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" style="width:${percent}%"></div>
+        </div>
+        <div style="font-size:0.95rem; color:#2563eb; margin-bottom:1rem;">
+          Progress: ${percent}% (${completedLessons.length}/${course.lessons.length} lessons)
+        </div>
+        <ul class="lesson-list">
+          ${course.lessons.map(lesson => `
+            <li class="lesson-item${completedLessons.includes(lesson.id) ? ' completed' : ''}">
+              <span class="lesson-title">${lesson.title} <span style="color:#888;font-size:0.9em;">(${lesson.duration})</span></span>
+              <button class="btn" style="padding:0.3rem 0.8rem;font-size:0.95rem;"
+                onclick="toggleLessonComplete(${course.id},${lesson.id});event.stopPropagation();">
+                ${completedLessons.includes(lesson.id) ? 'Completed' : 'Mark Complete'}
+              </button>
+            </li>
+          `).join('')}
+        </ul>
+      `;
+    } catch (error) {
+      app.innerHTML = `<p style="color: red;">Error loading course details.</p>`;
+      console.error(error);
+    }
+  }
+
+  function renderLoginForm(error = '') {
+    app.innerHTML = `
+      <div class="auth-form">
+        <h2>Login to TechKnow</h2>
+        ${error ? `<div class="error-message">${error}</div>` : ''}
+        <form id="login-form">
+          <input type="email" name="email" placeholder="Email" required>
+          <input type="password" name="password" placeholder="Password" required>
+          <button type="submit" class="btn">Login</button>
+        </form>
+        <p>Don't have an account? <a href="#" id="show-signup">Sign up</a></p>
+      </div>
+    `;
+  }
+
+  function renderSignupForm(error = '') {
+    app.innerHTML = `
+      <div class="auth-form">
+        <h2>Create an Account</h2>
+        ${error ? `<div class="error-message">${error}</div>` : ''}
+        <form id="signup-form">
+          <input type="text" name="name" placeholder="Full Name" required>
+          <input type="email" name="email" placeholder="Email" required>
+          <input type="password" name="password" placeholder="Password" required>
+          <button type="submit" class="btn">Sign Up</button>
+        </form>
+        <p>Already have an account? <a href="#" id="show-login">Login</a></p>
+      </div>
+    `;
+  }
+
+  function render() {
+    renderHeader();
+    // Simple router: if not logged in, show login. Otherwise, show home.
+    if (!currentUser) {
+      renderLoginForm();
+    } else {
+      renderHome();
+    }
+  }
+
+  // --- Event Handlers ---
+  async function handleLogin(e) {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    const credentials = Object.fromEntries(formData.entries());
+    try {
+      const user = await loginUser(credentials);
+      login(user);
+    } catch (error) {
+      renderLoginForm(error.message);
+    }
+  }
+
+  async function handleSignup(e) {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    const userData = Object.fromEntries(formData.entries());
+    try {
+      const user = await signupUser(userData);
+      login(user); // Auto-login after successful signup
+    } catch (error) {
+      renderSignupForm(error.message);
+    }
+  }
+  // --- Actions (exposed to global scope for inline onclick handlers) ---
+  window.goHome = renderHome;
+
+  window.showCourse = function(courseId) {
+    renderCourseDetail(courseId);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  
+  // --- Event Delegation ---
+  document.body.addEventListener('click', (e) => {
+    if (e.target.id === 'logout-btn') { e.preventDefault(); logout(); }
+    if (e.target.id === 'login-nav-btn') { e.preventDefault(); renderLoginForm(); }
+    if (e.target.id === 'signup-nav-btn') { e.preventDefault(); renderSignupForm(); }
+    if (e.target.id === 'show-signup') { e.preventDefault(); renderSignupForm(); }
+    if (e.target.id === 'show-login') { e.preventDefault(); renderLoginForm(); }
+  });
+
+  app.addEventListener('submit', (e) => {
+    if (e.target.id === 'login-form') handleLogin(e);
+    if (e.target.id === 'signup-form') handleSignup(e);
+  });
+
+  app.addEventListener('click', (e) => {
+    if (e.target.id === 'search-btn') {
+      const searchTerm = document.getElementById('search-bar').value;
+      const filteredCourses = courses.filter(course =>
+        course.title.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+      document.getElementById('course-list-container').innerHTML = renderCourses(filteredCourses);
+    }
+  });
+  window.toggleLessonComplete = function(courseId, lessonId) {
+    const progress = getProgress();
+    progress[courseId] = progress[courseId] || { completedLessons: [] };
+    const lessonList = progress[courseId].completedLessons;
+    const idx = lessonList.indexOf(lessonId);
+    if (idx === -1) {
+      lessonList.push(lessonId);
+    } else {
+      lessonList.splice(idx, 1);
+    }
+    setProgress(progress);
+    renderCourseDetail(courseId); // Re-render to show updated state
+  };
+
+  // --- Initial Render ---
+  render();
+});
