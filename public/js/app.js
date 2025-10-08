@@ -42,6 +42,20 @@ document.addEventListener('DOMContentLoaded', () => {
   function setProgress(progress) {
     localStorage.setItem('progress', JSON.stringify(progress));
   }
+  // --- Enrollment (simulated, uses localStorage) ---
+  function getEnrollments() {
+    return JSON.parse(localStorage.getItem('enrollments') || '{}');
+  }
+  function setEnrollments(enrollments) {
+    localStorage.setItem('enrollments', JSON.stringify(enrollments));
+  }
+  function isEnrolled(courseId) {
+    if (!currentUser) return false;
+    const enrollments = getEnrollments();
+    return enrollments[currentUser.email] && enrollments[currentUser.email].includes(courseId);
+  }
+
+
 
   // --- Rendering ---
   function renderHeader() {
@@ -123,11 +137,49 @@ document.addEventListener('DOMContentLoaded', () => {
       const course = await fetchCourseById(courseId);
       if (!course) return renderHome();
 
+      const enrolled = isEnrolled(courseId);
       const progress = getProgress();
       const completedLessons = (progress[courseId] && progress[courseId].completedLessons) || [];
-      const isCourseCompleted = completedLessons.length === course.lessons.length;
 
       const percent = Math.round((completedLessons.length / course.lessons.length) * 100);
+
+      let courseContentHtml;
+      if (enrolled) {
+        courseContentHtml = `
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" style="width:${percent}%"></div>
+          </div>
+          <div class="course-meta" style="margin-bottom:1rem;">
+            Progress: ${percent}% (${completedLessons.length}/${course.lessons.length} lessons)
+          </div>
+          <ul class="lesson-list">
+            ${course.lessons.map(lesson => `
+              <li class="lesson-item${completedLessons.includes(lesson.id) ? ' completed' : ''}">
+                <span class="lesson-title">${lesson.title} <span style="color:#888;font-size:0.9em;">(${lesson.duration})</span></span>
+                <button class="btn" style="padding:0.3rem 0.8rem;font-size:0.95rem;"
+                  onclick="toggleLessonComplete(${course.id},${lesson.id});event.stopPropagation();">
+                  ${completedLessons.includes(lesson.id) ? 'Completed' : 'Mark Complete'}
+                </button>
+              </li>
+            `).join('')}
+          </ul>
+        `;
+      } else {
+        courseContentHtml = `
+          <div class="enroll-section">
+            <p>Enroll in this course to track your progress and complete lessons.</p>
+            <button class="btn" id="enroll-btn" data-course-id="${course.id}">Enroll Now</button>
+          </div>
+          <ul class="lesson-list">
+            ${course.lessons.map(lesson => `
+              <li class="lesson-item">
+                <span class="lesson-title">${lesson.title} <span style="color:#888;font-size:0.9em;">(${lesson.duration})</span></span>
+                <button class="btn" style="padding:0.3rem 0.8rem;font-size:0.95rem;" disabled>Mark Complete</button>
+              </li>
+            `).join('')}
+          </ul>
+        `;
+      }
 
       app.innerHTML = `
         <button class="btn back-btn" onclick="goHome()">← Back to Courses</button>
@@ -135,23 +187,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="course-meta">Instructor: ${course.instructor}</div>
         <div class="course-meta">Duration: ${course.duration}</div>
         <div class="course-desc">${course.description}</div>
-        <div class="progress-bar-bg">
-          <div class="progress-bar-fill" style="width:${percent}%"></div>
-        </div>
-        <div style="font-size:0.95rem; color:#2563eb; margin-bottom:1rem;">
-          Progress: ${percent}% (${completedLessons.length}/${course.lessons.length} lessons)
-        </div>
-        <ul class="lesson-list">
-          ${course.lessons.map(lesson => `
-            <li class="lesson-item${completedLessons.includes(lesson.id) ? ' completed' : ''}">
-              <span class="lesson-title">${lesson.title} <span style="color:#888;font-size:0.9em;">(${lesson.duration})</span></span>
-              <button class="btn" style="padding:0.3rem 0.8rem;font-size:0.95rem;"
-                onclick="toggleLessonComplete(${course.id},${lesson.id});event.stopPropagation();">
-                ${completedLessons.includes(lesson.id) ? 'Completed' : 'Mark Complete'}
-              </button>
-            </li>
-          `).join('')}
-        </ul>
+        ${courseContentHtml}
       `;
     } catch (error) {
       app.innerHTML = `<p style="color: red;">Error loading course details.</p>`;
@@ -192,12 +228,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function render() {
     renderHeader();
-    // Simple router: if not logged in, show login. Otherwise, show home.
-    if (!currentUser) {
-      renderLoginForm();
-    } else {
-      renderHome();
-    }
+    renderHome();
   }
 
   // --- Event Handlers ---
@@ -258,6 +289,18 @@ document.addEventListener('DOMContentLoaded', () => {
         course.title.toLowerCase().includes(searchTerm.toLowerCase())
       );
       document.getElementById('course-list-container').innerHTML = renderCourses(filteredCourses);
+    }
+    if (e.target.id === 'enroll-btn') {
+      if (!currentUser) {
+        renderLoginForm("Please log in to enroll in a course.");
+        return;
+      }
+      const courseId = parseInt(e.target.dataset.courseId, 10);
+      const enrollments = getEnrollments();
+      enrollments[currentUser.email] = enrollments[currentUser.email] || [];
+      enrollments[currentUser.email].push(courseId);
+      setEnrollments(enrollments);
+      renderCourseDetail(courseId);
     }
   });
   window.toggleLessonComplete = function(courseId, lessonId) {

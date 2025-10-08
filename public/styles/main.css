@@ -360,3 +360,14 @@ header {
   background: var(--primary-color);
   color: #fff;
 }
+.enroll-section {
+  background-color: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  padding: 1.5rem;
+  margin: 1.5rem 0;
+  text-align: center;
+}
+.enroll-section .btn {
+  margin-top: 0.5rem;
+}
