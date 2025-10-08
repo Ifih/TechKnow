@@ -1,13 +1,14 @@
+// --- Dependencies ---
 const express = require('express');
 const path = require('path');
 const cors = require('cors');
 const { courses, users, user_progress } = require('./mockDB');
 
+// --- App Initialization ---
 const app = express();
 const PORT = 3000;
 
-// Middleware
-app.use(cors()); // Allow cross-origin requests
+app.use(cors()); // Allow cross-origin requests from the front-end
 app.use(express.json()); // for parsing application/json
 
 // Serve static files from the 'public' directory
@@ -16,12 +17,12 @@ app.use(express.static(publicPath));
 
 // --- API Endpoints ---
 
-// GET all courses
+// GET /api/courses - Fetches all courses.
 app.get('/api/courses', (req, res) => {
   res.json(courses);
 });
 
-// GET a single course by ID
+// GET /api/courses/:id - Fetches a single course by its ID.
 app.get('/api/courses/:id', (req, res) => {
   const course = courses.find(c => c.id === parseInt(req.params.id));
   if (course) {
@@ -33,7 +34,7 @@ app.get('/api/courses/:id', (req, res) => {
 
 // --- Auth Endpoints ---
 
-// POST /api/auth/signup
+// POST /api/auth/signup - Handles new user registration.
 app.post('/api/auth/signup', (req, res) => {
   const { name, email, password } = req.body;
 
@@ -53,7 +54,7 @@ app.post('/api/auth/signup', (req, res) => {
   res.status(201).json({ id: newUser.id, name: newUser.name, email: newUser.email });
 });
 
-// POST /api/auth/login
+// POST /api/auth/login - Handles user authentication.
 app.post('/api/auth/login', (req, res) => {
   const { email, password } = req.body;
   const user = users.find(u => u.email === email && u.password === password);
@@ -66,6 +67,7 @@ app.post('/api/auth/login', (req, res) => {
   }
 });
 
+// --- Server Startup ---
 app.listen(PORT, () => {
   console.log(`Server is running on http://localhost:${PORT}`);
 });

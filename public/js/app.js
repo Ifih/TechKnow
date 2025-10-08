@@ -1,5 +1,9 @@
+/**
+ * Main application logic for the TechKnow E-Learning Platform.
+ * Handles state management, rendering, event handling, and all UI interactions.
+ */
 document.addEventListener('DOMContentLoaded', () => {
-  // --- State ---
+  // --- Application State ---
   let courses = [];
   let currentUser = JSON.parse(sessionStorage.getItem('currentUser'));
   let isNightMode = localStorage.getItem('theme') === 'night';
@@ -9,7 +13,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const header = document.querySelector('header');
   const body = document.body;
 
-  // --- User Management ---
   // --- Theme Management ---
   function applyTheme() {
     if (isNightMode) {
@@ -25,6 +28,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // --- User Management ---
+  /**
+   * Logs a user in, updating state and sessionStorage.
+   * @param {object} user - The user object to log in.
+   */
   function login(user) {
     currentUser = user;
     sessionStorage.setItem('currentUser', JSON.stringify(user));
@@ -35,29 +42,55 @@ document.addEventListener('DOMContentLoaded', () => {
     sessionStorage.removeItem('currentUser');
     render();
   }
+
   // --- Progress Tracking (simulated, uses localStorage) ---
+  /**
+   * Retrieves user progress from localStorage.
+   * @returns {object} The progress object.
+   */
   function getProgress() {
     return JSON.parse(localStorage.getItem('progress') || '{}');
   }
+  /**
+   * Saves user progress to localStorage.
+   * @param {object} progress - The progress object to save.
+   */
   function setProgress(progress) {
     localStorage.setItem('progress', JSON.stringify(progress));
   }
+
   // --- Enrollment (simulated, uses localStorage) ---
+  /**
+   * Retrieves all user enrollments from localStorage.
+   * @returns {object} The enrollments object.
+   */
   function getEnrollments() {
     return JSON.parse(localStorage.getItem('enrollments') || '{}');
   }
+  /**
+   * Saves all user enrollments to localStorage.
+   * @param {object} enrollments - The enrollments object to save.
+   */
   function setEnrollments(enrollments) {
     localStorage.setItem('enrollments', JSON.stringify(enrollments));
   }
+  /**
+   * Checks if the current user is enrolled in a specific course.
+   * @param {number} courseId - The ID of the course to check.
+   * @returns {boolean} True if enrolled, false otherwise.
+   */
   function isEnrolled(courseId) {
     if (!currentUser) return false;
     const enrollments = getEnrollments();
     return enrollments[currentUser.email] && enrollments[currentUser.email].includes(courseId);
   }
 
-
-
   // --- Rendering ---
+  /**
+   * Renders the header, conditionally showing navigation based on login status.
+   * @param {object} [options] - Rendering options.
+   * @param {boolean} [options.showAuthNav=true] - Whether to show Sign In/Sign Up links.
+   */
   function renderHeader(options = {}) {
     const { showAuthNav = true } = options;
     if (currentUser) {
@@ -85,13 +118,21 @@ document.addEventListener('DOMContentLoaded', () => {
     // We need to apply the theme after rendering the header to set the button icon correctly.
     applyTheme();
   }
-  // Add event listener for the new logo home button
+
+  // Add a dedicated event listener to the header for the logo home button.
+  // This is more efficient than a global body listener for this specific, persistent element.
   header.addEventListener('click', (e) => {
     if (e.target.closest('#home-logo-btn')) {
       e.preventDefault();
       goHome();
     }
   });
+
+  /**
+   * Renders a list of course cards.
+   * @param {Array<object>} courseList - The list of courses to render.
+   * @returns {string} The HTML string for the course list.
+   */
   function renderCourses(courseList) {
     if (courseList.length === 0) {
       return `<p>No courses found matching your search.</p>`;
@@ -113,6 +154,11 @@ document.addEventListener('DOMContentLoaded', () => {
     `;
   }
 
+  /**
+   * Renders the homepage, including the hero section, search/filter controls, and course list.
+   * @param {string} [searchTerm=''] - The current search term to filter by.
+   * @param {string} [filterInstructor='all'] - The instructor to filter by.
+   */
   async function renderHome(searchTerm = '', filterInstructor = 'all') {
     renderHeader({ showAuthNav: true }); // Ensure header is correct for homepage
     app.innerHTML = `<h2>Loading Courses...</h2>`;
@@ -162,6 +208,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  /**
+   * Renders the "My Courses" page for the logged-in user, showing their enrolled courses and progress.
+   */
   async function renderMyCourses() {
     if (!currentUser) {
       renderLoginForm("Please sign in to view your courses.");
@@ -218,6 +267,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  /**
+   * Renders the detailed view for a single course.
+   * @param {number} courseId - The ID of the course to render.
+   */
   async function renderCourseDetail(courseId) {
     try {
       const course = await fetchCourseById(courseId);
@@ -282,6 +335,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  /**
+   * Renders the login form.
+   * @param {string} [error=''] - An optional error message to display.
+   */
   function renderLoginForm(error = '') {
     renderHeader({ showAuthNav: false }); // Hide login/signup nav links
     app.innerHTML = `
@@ -299,6 +356,10 @@ document.addEventListener('DOMContentLoaded', () => {
     `;
   }
 
+  /**
+   * Renders the signup form.
+   * @param {string} [error=''] - An optional error message to display.
+   */
   function renderSignupForm(error = '') {
     renderHeader({ showAuthNav: false }); // Hide login/signup nav links
     app.innerHTML = `
@@ -317,11 +378,18 @@ document.addEventListener('DOMContentLoaded', () => {
     `;
   }
 
+  /**
+   * The main render function that kicks off the initial page view.
+   */
   function render() {
     renderHome();
   }
 
   // --- Event Handlers ---
+  /**
+   * Handles the login form submission.
+   * @param {Event} e - The form submission event.
+   */
   async function handleLogin(e) {
     e.preventDefault();
     const formData = new FormData(e.target);
@@ -334,6 +402,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  /**
+   * Handles the signup form submission.
+   * @param {Event} e - The form submission event.
+   */
   async function handleSignup(e) {
     e.preventDefault();
     const formData = new FormData(e.target);
@@ -347,6 +419,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // --- UI Helpers ---
+  /**
+   * Displays a temporary warning message (toast) at the bottom of the screen.
+   * @param {string} message - The message to display.
+   */
   function showWarningMessage(message) {
     // Prevent multiple toasts
     if (document.querySelector('.warning-toast')) return;
@@ -363,16 +439,26 @@ document.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => toast.classList.remove('show'), 3000);
     setTimeout(() => document.body.removeChild(toast), 3500);
   }
+
   // --- Actions (exposed to global scope for inline onclick handlers) ---
+  // These functions are attached to the window object to be accessible from
+  // HTML strings generated in the render functions.
   window.goHome = renderHome;
 
+  /**
+   * Navigates to a course detail page and scrolls to the top.
+   * @param {number} courseId - The ID of the course to show.
+   */
   window.showCourse = function(courseId) {
     renderCourseDetail(courseId);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   // --- Event Delegation ---
+  // A single event listener on the body to handle clicks for dynamically added elements.
+  // This is more performant than adding many individual listeners.
   document.body.addEventListener('click', (e) => {
+    // Header and Footer navigation
     if (e.target.id === 'logout-btn') { e.preventDefault(); logout(); }
     if (e.target.id === 'login-nav-btn') { e.preventDefault(); renderLoginForm(); }
     if (e.target.id === 'my-courses-btn') { e.preventDefault(); renderMyCourses(); }
@@ -382,17 +468,21 @@ document.addEventListener('DOMContentLoaded', () => {
       localStorage.setItem('theme', isNightMode ? 'night' : 'day');
       applyTheme();
     }
+    // Auth form navigation
     if (e.target.id === 'show-signup') { e.preventDefault(); renderSignupForm(); }
     if (e.target.id === 'show-login') { e.preventDefault(); renderLoginForm(); }
+    // Footer navigation
     if (e.target.id === 'footer-home-link') { e.preventDefault(); goHome(); }
     if (e.target.id === 'footer-my-courses-link') { e.preventDefault(); renderMyCourses(); }
   });
 
+  // Listener for form submissions within the main app container.
   app.addEventListener('submit', (e) => {
     if (e.target.id === 'login-form') handleLogin(e);
     if (e.target.id === 'signup-form') handleSignup(e);
   });
 
+  // Listener for clicks within the main app container (e.g., search, enroll).
   app.addEventListener('click', (e) => {
     if (e.target.id === 'search-btn') {
       e.preventDefault();
@@ -417,6 +507,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  // Listener for changes within the main app container (e.g., filter dropdown).
   app.addEventListener('change', (e) => {
     if (e.target.id === 'instructor-filter') {
       const searchTerm = document.getElementById('search-bar').value;
@@ -424,6 +515,12 @@ document.addEventListener('DOMContentLoaded', () => {
       renderHome(searchTerm, filterInstructor);
     }
   });
+
+  /**
+   * Toggles the completion status of a lesson.
+   * @param {number} courseId - The ID of the course containing the lesson.
+   * @param {number} lessonId - The ID of the lesson to toggle.
+   */
   window.toggleLessonComplete = function(courseId, lessonId) {
     const progress = getProgress();
     progress[courseId] = progress[courseId] || { completedLessons: [] };
