@@ -101,3 +101,20 @@ TechKnow/
     └── mockDB.js        # Mock database
 └── package.json         # Project dependencies and scripts
 ```
+
+## Screenshots
+
+### Home Page
+![Home Page](screenshots/home.png)
+
+### Course Catalog
+![Course Catalog](screenshots/course-catalog.png)
+
+### Course Details
+![Course Details](screenshots/course-view.png)
+
+### My Courses Dashboard
+![My Courses Dashboard](screenshots/my-courses.png)
+
+### Light/Dark Mode Toggle
+![Light/Dark Mode](screenshots/dark-mode.png)
