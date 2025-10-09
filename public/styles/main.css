@@ -178,8 +178,8 @@ header {
 /* Container for the search input and button. */
 .search-container {
   display: flex;
-  align-items: center;
   flex-grow: 1;
+  position: relative;
 }
 .filter-container {
   display: flex;
@@ -205,12 +205,17 @@ header {
 }
 /* Style for the new search icon button */
 .search-icon-btn {
-  padding: 0.6rem;
-  border-top-left-radius: 0;
-  border-bottom-left-radius: 0;
+  position: absolute;
+  right: 1px;
+  top: 1px;
+  bottom: 1px;
+  border-radius: 8px;
+  padding: 0 0.8rem;
   display: flex;
   align-items: center;
-  justify-content: center;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-muted);
 }
 
 /* Styling for login and signup forms. */
@@ -260,7 +265,7 @@ header {
 /* Search input bar. */
 .search-bar {
   width: 100%;
-  padding: 0.75rem 1rem;
+  padding: 0.75rem 2.8rem 0.75rem 1rem; /* Added right padding for the icon */
   font-size: 1rem;
   border-radius: 8px;
   border: 1px solid var(--input-border);
@@ -268,8 +273,6 @@ header {
   transition: border-color 0.2s, box-shadow 0.2s;
   background-color: var(--input-bg);
   color: var(--text-color);
-  border-right: none;
-  border-radius: 8px 0 0 8px;
 }
 .search-bar:focus {
   outline: none;
