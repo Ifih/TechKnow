@@ -93,6 +93,7 @@ TechKnow/
 │   ├── index.html       # Main application shell
 │   ├── styles/
 │   │   └── main.css     # All application styles
+|   ├── images/          # All application images
 │   └── js/
 │       ├── app.js       # Main front-end logic
 │       └── api.js       # Functions for API calls
@@ -105,16 +106,16 @@ TechKnow/
 ## Screenshots
 
 ### Home Page
-![Home Page](screenshots/home.png)
+![Home Page](public/images/home.png)
 
 ### Course Catalog
-![Course Catalog](screenshots/course-catalog.png)
+![Course Catalog](public/images/course-catalog.png)
 
 ### Course Details
-![Course Details](screenshots/course-view.png)
+![Course Details](public/images/course-view.png)
 
 ### My Courses Dashboard
-![My Courses Dashboard](screenshots/my-courses.png)
+![My Courses Dashboard](public/images/my-courses.png)
 
 ### Light/Dark Mode Toggle
-![Light/Dark Mode](screenshots/dark-mode.png)
+![Light/Dark Mode](public/images/dark-mode.png)
