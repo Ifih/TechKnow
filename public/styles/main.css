@@ -203,6 +203,16 @@ header {
   margin-top: 0; /* Override default btn margin */
   flex-shrink: 0; /* Prevent button from shrinking */
 }
+/* Style for the new search icon button */
+.search-icon-btn {
+  padding: 0.6rem;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 /* Styling for login and signup forms. */
 .auth-form {
   max-width: 400px;
@@ -258,6 +268,8 @@ header {
   transition: border-color 0.2s, box-shadow 0.2s;
   background-color: var(--input-bg);
   color: var(--text-color);
+  border-right: none;
+  border-radius: 8px 0 0 8px;
 }
 .search-bar:focus {
   outline: none;
